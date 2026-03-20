@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Service Centers — PartIQ</title>
+<link rel="stylesheet" href="style.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+#map{height:500px;width:100%;border-radius:var(--radius);border:1px solid var(--border);margin-bottom:32px}
+.leaflet-popup-content-wrapper{background:var(--card2);color:var(--text);border:1px solid var(--border2);border-radius:12px}
+.leaflet-popup-tip{background:var(--card2)}
+.leaflet-popup-content{margin:14px 18px;font-family:'DM Sans',sans-serif}
+.pp-brand{font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.pp-name{font-size:14px;font-weight:700;margin-bottom:5px;font-family:'Syne',sans-serif}
+.pp-addr{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:8px}
+.pp-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pp-tag{font-size:11px;padding:3px 10px;border-radius:50px;font-weight:600}
+.pp-phone{font-size:12px;color:var(--accent);margin-bottom:8px}
+.sc-section{max-width:1280px;margin:0 auto;padding:40px 32px}
+.sc-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.sc-filter{padding:7px 16px;border-radius:50px;font-size:12.5px;font-weight:600;background:var(--card);border:1px solid var(--border);color:var(--text2);cursor:pointer;transition:all .2s}
+.sc-filter.on,.sc-filter:hover{background:rgba(255,107,43,.1);border-color:var(--accent);color:var(--accent)}
+.sc-search{display:flex;gap:10px;margin-bottom:18px}
+.sc-search input{flex:1;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;color:var(--text);font-size:14px;outline:none}
+.sc-search input:focus{border-color:var(--accent)}
+.sc-search button{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:11px 20px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap}
+.sc-search button:hover{background:var(--accent2)}
+.city-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.city-btn{padding:6px 15px;border-radius:50px;font-size:12px;font-weight:600;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;transition:all .2s}
+.city-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sc-count{font-size:13px;font-weight:700;color:var(--accent);background:rgba(255,107,43,.1);border:1px solid rgba(255,107,43,.2);padding:5px 14px;border-radius:50px;margin-bottom:20px;display:inline-block}
+.sc-list{display:flex;flex-direction:column;gap:12px}
+.sc-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;display:flex;gap:16px;align-items:flex-start;cursor:pointer;transition:all .25s}
+.sc-card:hover{border-color:var(--accent);transform:translateX(4px)}
+.sc-logo{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:14px;font-weight:800;flex-shrink:0}
+.sc-info{flex:1;min-width:0}
+.sc-brand{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.sc-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-addr{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:8px}
+.sc-meta{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.sc-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
+.sc-rating{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--accent)}
+.sc-reviews{font-size:10px;color:var(--text3);text-align:right}
+.btn-dir{background:rgba(255,107,43,.1);border:1px solid rgba(255,107,43,.3);color:var(--accent);padding:6px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block;white-space:nowrap}
+.btn-dir:hover{background:var(--accent);color:#fff}
+/* brand colors */
+.bl-apple{background:rgba(150,150,150,.15);color:#ccc}
+.bl-samsung{background:rgba(79,142,255,.15);color:#4f8eff}
+.bl-xiaomi{background:rgba(255,107,43,.15);color:var(--accent)}
+.bl-oneplus{background:rgba(240,64,64,.15);color:var(--red)}
+.bl-oppo{background:rgba(34,211,94,.12);color:var(--green)}
+.bl-realme{background:rgba(245,197,24,.12);color:var(--yellow)}
+.bl-vivo{background:rgba(139,92,246,.15);color:#a78bfa}
+/* official links */
+.official-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:20px}
+.off-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;transition:all .25s;text-decoration:none;color:var(--text);display:block}
+.off-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+.off-card .oi{font-size:26px;margin-bottom:8px}
+.off-card .on2{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:3px}
+.off-card .os{font-size:11px;color:var(--text3)}
+@media(max-width:700px){.sc-card{flex-direction:column}.sc-right{flex-direction:row;align-items:center}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="logo"><a href="index.html">Part<span>IQ</span></a></div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="find-parts.html">Find Parts</a></li>
+      <li><a href="estimator.html">Cost Estimator</a></li>
+      <li><a href="service-centers.html" class="active">Service Centers</a></li>
+      <li><a href="resell.html">Resell Value</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <a href="find-parts.html" class="btn-nav">Find Parts →</a>
+    <button class="hamburger" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+  </div>
+  <div class="mob-menu">
+    <a href="index.html">Home</a><a href="find-parts.html">Find Parts</a>
+    <a href="estimator.html">Cost Estimator</a><a href="service-centers.html">Service Centers</a>
+    <a href="resell.html">Resell Value</a><a href="contact.html">Contact</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <h1>Brand Service <span class="hl">Centers</span></h1>
+  <p>Authorized service centers across India — Apple, Samsung, Xiaomi, OnePlus, Realme, OPPO & Vivo</p>
+</div>
+
+<div class="sc-section">
+  <div class="sc-search">
+    <input type="text" id="scSearch" placeholder="🔍 Search by city, brand or center name…" oninput="render()"/>
+    <button onclick="locateMe()"><i class="fas fa-location-arrow"></i> Near Me</button>
+  </div>
+  <div class="sc-controls" id="brandFilters">
+    <div class="sc-filter on" data-b="all" onclick="setBrand('all',this)">All Brands</div>
+    <div class="sc-filter" data-b="apple" onclick="setBrand('apple',this)">🍎 Apple</div>
+    <div class="sc-filter" data-b="samsung" onclick="setBrand('samsung',this)">📱 Samsung</div>
+    <div class="sc-filter" data-b="xiaomi" onclick="setBrand('xiaomi',this)">🔴 Xiaomi</div>
+    <div class="sc-filter" data-b="oneplus" onclick="setBrand('oneplus',this)">⚡ OnePlus</div>
+    <div class="sc-filter" data-b="oppo" onclick="setBrand('oppo',this)">🟢 OPPO</div>
+    <div class="sc-filter" data-b="realme" onclick="setBrand('realme',this)">🟡 Realme</div>
+    <div class="sc-filter" data-b="vivo" onclick="setBrand('vivo',this)">🟣 Vivo</div>
+  </div>
+  <div class="city-row" id="cityFilters">
+    <div class="city-btn on" data-c="all" onclick="setCity('all',this)">All Cities</div>
+    <div class="city-btn" data-c="delhi" onclick="setCity('delhi',this)">Delhi</div>
+    <div class="city-btn" data-c="mumbai" onclick="setCity('mumbai',this)">Mumbai</div>
+    <div class="city-btn" data-c="bangalore" onclick="setCity('bangalore',this)">Bangalore</div>
+    <div class="city-btn" data-c="hyderabad" onclick="setCity('hyderabad',this)">Hyderabad</div>
+    <div class="city-btn" data-c="chennai" onclick="setCity('chennai',this)">Chennai</div>
+    <div class="city-btn" data-c="pune" onclick="setCity('pune',this)">Pune</div>
+  </div>
+  <div id="scCount" class="sc-count">📍 18 Service Centers found</div>
+  <div id="map"></div>
+  <div class="sc-list" id="scList"></div>
+
+  <div style="margin-top:60px">
+    <div class="section-head" style="padding:0;margin-bottom:24px">
+      <div class="section-tag">Book Online</div>
+      <h2 class="section-title">Official Service Portals</h2>
+      <p class="section-sub">Book appointments directly on the brand's website</p>
+    </div>
+    <div class="official-grid">
+      <a href="https://support.apple.com/en-in" target="_blank" class="off-card"><div class="oi">🍎</div><div class="on2">Apple</div><div class="os">support.apple.com</div></a>
+      <a href="https://www.samsung.com/in/support/" target="_blank" class="off-card"><div class="oi">📱</div><div class="on2">Samsung</div><div class="os">samsung.com/in</div></a>
+      <a href="https://www.mi.com/in/service" target="_blank" class="off-card"><div class="oi">🔴</div><div class="on2">Xiaomi / Mi</div><div class="os">mi.com/in</div></a>
+      <a href="https://www.oneplus.in/support" target="_blank" class="off-card"><div class="oi">⚡</div><div class="on2">OnePlus</div><div class="os">oneplus.in</div></a>
+      <a href="https://www.realme.com/in/support" target="_blank" class="off-card"><div class="oi">🟡</div><div class="on2">Realme</div><div class="os">realme.com/in</div></a>
+      <a href="https://www.oppo.com/en/support/" target="_blank" class="off-card"><div class="oi">🟢</div><div class="on2">OPPO</div><div class="os">oppo.com</div></a>
+      <a href="https://www.vivo.com/en/support" target="_blank" class="off-card"><div class="oi">🟣</div><div class="on2">Vivo</div><div class="os">vivo.com</div></a>
+      <a href="https://www.motorola.in/support" target="_blank" class="off-card"><div class="oi">📡</div><div class="on2">Motorola</div><div class="os">motorola.in</div></a>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-brand"><div class="logo"><a href="index.html">Part<span>IQ</span></a></div><p>India's smartest mobile parts finder.</p></div>
+    <div class="footer-col"><h4>Pages</h4><a href="index.html">Home</a><a href="find-parts.html">Find Parts</a><a href="estimator.html">Cost Estimator</a><a href="service-centers.html">Service Centers</a><a href="resell.html">Resell Value</a><a href="contact.html">Contact</a></div>
+    <div class="footer-col"><h4>Legal</h4><a href="terms.html">Terms & Conditions</a></div>
+    <div class="footer-col"><h4>Support</h4><p><i class="fas fa-envelope"></i>kalyan10012c@gmail.com</p><p><i class="fas fa-phone"></i>+91 9963349384</p></div>
+  </div>
+  <div class="footer-bottom"><span>© 2025 PartIQ.</span><a href="terms.html">Terms</a></div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+const BCOLORS={apple:'#aaa',samsung:'#4f8eff',xiaomi:'#ff6b2b',oneplus:'#f04040',oppo:'#22d35e',realme:'#f5c518',vivo:'#a78bfa'};
+let map,allMarkers=[],curBrand='all',curCity='all';
+
+function initMap(){
+  map=L.map('map',{center:[20.5937,78.9629],zoom:5});
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:19}).addTo(map);
+  render();
+}
+
+function makeIcon(brand){
+  const c=BCOLORS[brand]||'#ff6b2b';
+  return L.divIcon({className:'',html:`<div style="width:30px;height:30px;border-radius:50%;background:${c};border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.5);font-size:12px">📍</div>`,iconSize:[30,30],iconAnchor:[15,30],popupAnchor:[0,-32]});
+}
+
+function render(){
+  allMarkers.forEach(m=>map.removeLayer(m));allMarkers=[];
+  document.getElementById('scList').innerHTML='';
+  const q=document.getElementById('scSearch').value.toLowerCase();
+  const filtered=SERVICE_CENTERS.filter(sc=>{
+    const mb=curBrand==='all'||sc.brand===curBrand;
+    const mc=curCity==='all'||sc.city===curCity;
+    const mq=!q||sc.name.toLowerCase().includes(q)||sc.address.toLowerCase().includes(q)||sc.brandLabel.toLowerCase().includes(q)||sc.city.toLowerCase().includes(q);
+    return mb&&mc&&mq;
+  });
+  document.getElementById('scCount').textContent=`📍 ${filtered.length} Service Center${filtered.length!==1?'s':''} found`;
+
+  filtered.forEach((sc,idx)=>{
+    const marker=L.marker([sc.lat,sc.lng],{icon:makeIcon(sc.brand)}).addTo(map)
+      .bindPopup(`<div class="pp-brand">${sc.brandLabel}</div><div class="pp-name">${sc.name}</div><div class="pp-addr">${sc.address}</div><div class="pp-row"><span class="pp-tag badge-yellow">⭐ ${sc.rating}</span><span class="pp-tag badge-ghost">🕐 Open</span></div><div class="pp-phone">📞 ${sc.phone}</div><a href="https://www.google.com/maps/search/?api=1&query=${sc.lat},${sc.lng}" target="_blank" style="color:var(--accent);font-size:12px;font-weight:700">Open in Maps →</a>`);
+    allMarkers.push(marker);
+
+    const card=document.createElement('div');
+    card.className='sc-card';
+    card.innerHTML=`<div class="sc-logo bl-${sc.brand}">${sc.brandLabel.split('/')[0].trim().substring(0,2)}</div>
+      <div class="sc-info">
+        <div class="sc-brand" style="color:${BCOLORS[sc.brand]||'var(--accent)'}">${sc.brandLabel}</div>
+        <div class="sc-name">${sc.name}</div>
+        <div class="sc-addr"><i class="fas fa-map-marker-alt" style="color:var(--accent);margin-right:5px;font-size:10px"></i>${sc.address}</div>
+        <div class="sc-meta">
+          <span class="badge badge-ghost">⭐ ${sc.rating} (${sc.reviews})</span>
+          <span class="badge badge-ghost">🕐 ${sc.hours}</span>
+          <span class="badge badge-ghost"><i class="fas fa-phone" style="font-size:10px;margin-right:3px"></i>${sc.phone}</span>
+        </div>
+      </div>
+      <div class="sc-right">
+        <div><div class="sc-rating">${sc.rating}</div><div class="sc-reviews">${sc.reviews} reviews</div></div>
+        <a href="https://www.google.com/maps/search/?api=1&query=${sc.lat},${sc.lng}" target="_blank" class="btn-dir"><i class="fas fa-directions"></i> Directions</a>
+      </div>`;
+    card.addEventListener('click',()=>{map.setView([sc.lat,sc.lng],15);allMarkers[idx].openPopup();window.scrollTo({top:document.getElementById('map').offsetTop-80,behavior:'smooth'});});
+    document.getElementById('scList').appendChild(card);
+  });
+
+  if(filtered.length>0){const g=L.featureGroup(allMarkers);map.fitBounds(g.getBounds().pad(.2));}
+}
+
+function setBrand(b,el){curBrand=b;document.querySelectorAll('.sc-filter').forEach(x=>x.classList.remove('on'));el.classList.add('on');render();}
+function setCity(c,el){curCity=c;document.querySelectorAll('.city-btn').forEach(x=>x.classList.remove('on'));el.classList.add('on');render();}
+
+function locateMe(){
+  if(!navigator.geolocation){showToast('Geolocation not supported');return;}
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const{latitude:lat,longitude:lng}=pos.coords;
+    map.setView([lat,lng],13);
+    L.marker([lat,lng],{icon:L.divIcon({className:'',html:`<div style="width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid white;box-shadow:0 0 0 4px rgba(255,107,43,.3)"></div>`,iconSize:[16,16],iconAnchor:[8,8]})}).addTo(map).bindPopup('📍 You are here').openPopup();
+    window.scrollTo({top:document.getElementById('map').offsetTop-80,behavior:'smooth'});
+  },()=>showToast('Could not get your location'));
+}
+
+window.addEventListener('load',initMap);
+</script>
+</body>
+</html>

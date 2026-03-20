@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Resell Value — PartIQ</title>
+<link rel="stylesheet" href="style.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+.rv-layout{max-width:1280px;margin:0 auto;padding:40px 32px;display:grid;grid-template-columns:380px 1fr;gap:28px;align-items:start}
+.rv-form{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:26px;position:sticky;top:80px}
+.rv-form h3{font-size:15px;font-weight:700;color:var(--accent);margin-bottom:22px;display:flex;align-items:center;gap:8px}
+.cond-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.cond-btn{padding:11px 8px;border-radius:var(--radius-sm);background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .2s;text-align:center}
+.cond-btn.sel,.cond-btn:hover{border-color:var(--accent);background:rgba(255,107,43,.07);color:var(--text)}
+.cond-btn .ci{font-size:18px;display:block;margin-bottom:3px}
+.dmg-list{display:flex;flex-direction:column;gap:7px}
+.dmg-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;font-size:13px;color:var(--text2)}
+.dmg-item.on{border-color:var(--red);background:rgba(240,64,64,.06);color:var(--text)}
+.chk{width:17px;height:17px;border-radius:4px;border:2px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;font-size:10px}
+.dmg-item.on .chk{background:var(--red);border-color:var(--red);color:#fff}
+input[type=range]{width:100%;accent-color:var(--accent);margin-top:5px}
+.age-val{text-align:center;font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--accent);margin-top:3px}
+.qp2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qp2 span{padding:4px 11px;background:var(--bg3);border:1px solid var(--border);border-radius:50px;font-size:11.5px;color:var(--text2);cursor:pointer;transition:all .2s}
+.qp2 span:hover{border-color:var(--accent);color:var(--accent)}
+/* result */
+.rv-result{min-height:400px}
+.rv-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:26px;animation:fadeUp .4s ease both;margin-bottom:16px}
+.rvc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap;gap:14px}
+.rvc-phone{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px}
+.rvc-meta{font-size:13px;color:var(--text2)}
+.rvc-price{text-align:right}
+.rvc-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.rvc-value{font-family:'Syne',sans-serif;font-size:44px;font-weight:800;color:var(--accent);line-height:1}
+.rvc-range{font-size:12px;color:var(--text2);margin-top:3px}
+.gauge-wrap{margin-bottom:24px}
+.gauge-lbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.gauge-track{height:10px;background:var(--bg3);border-radius:50px;overflow:hidden;margin-bottom:5px}
+.gauge-fill{height:100%;border-radius:50px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.gauge-ticks{display:flex;justify-content:space-between;font-size:10px;color:var(--text3)}
+.bk-row2{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+.bk-row2:last-child{border-bottom:none}
+.bk2-lbl{color:var(--text2);display:flex;align-items:center;gap:7px}
+.bk2-amt{font-weight:700;font-family:'Syne',sans-serif}
+.bk2-amt.neg{color:var(--red)}.bk2-amt.pos{color:var(--green)}.bk2-amt.neu{color:var(--text2)}
+.platform-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.plat-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;text-align:center;cursor:pointer;transition:all .2s}
+.plat-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.plat-card .pi{font-size:22px;margin-bottom:6px}
+.plat-card .pn{font-size:12.5px;font-weight:700;margin-bottom:2px}
+.plat-card .pp{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--accent)}
+.plat-card .pnote{font-size:10px;color:var(--text3);margin-top:2px}
+.rvs-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.rvs-c{border-radius:var(--radius-sm);padding:18px;text-align:center}
+.rvs-c.rep{background:rgba(34,211,94,.07);border:1px solid rgba(34,211,94,.2)}
+.rvs-c.sel{background:rgba(255,107,43,.07);border:1px solid rgba(255,107,43,.2)}
+.rvs-c .ri{font-size:26px;margin-bottom:8px}
+.rvs-c h4{font-size:14px;font-weight:700;margin-bottom:6px}
+.rvs-c p{font-size:12px;color:var(--text2);line-height:1.6}
+.rvs-verdict{margin-top:10px;font-size:11px;font-weight:700;padding:4px 12px;border-radius:50px;display:inline-block}
+.rvs-c.rep .rvs-verdict{background:rgba(34,211,94,.15);color:var(--green)}
+.rvs-c.sel .rvs-verdict{background:rgba(255,107,43,.15);color:var(--accent)}
+.tips-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tip-c{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:15px}
+.tip-c .ti{font-size:18px;margin-bottom:7px}
+.tip-c h4{font-size:13px;font-weight:700;margin-bottom:4px}
+.tip-c p{font-size:12px;color:var(--text2);line-height:1.6}
+.facts-section{background:var(--bg2);border-top:1px solid var(--border);padding:72px 32px}
+.facts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;max-width:1100px;margin:0 auto}
+@media(max-width:900px){.rv-layout{grid-template-columns:1fr}.rv-form{position:static}.rvs-grid{grid-template-columns:1fr}.tips-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="logo"><a href="index.html">Part<span>IQ</span></a></div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="find-parts.html">Find Parts</a></li>
+      <li><a href="estimator.html">Cost Estimator</a></li>
+      <li><a href="service-centers.html">Service Centers</a></li>
+      <li><a href="resell.html" class="active">Resell Value</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <a href="find-parts.html" class="btn-nav">Find Parts →</a>
+    <button class="hamburger" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+  </div>
+  <div class="mob-menu">
+    <a href="index.html">Home</a><a href="find-parts.html">Find Parts</a>
+    <a href="estimator.html">Cost Estimator</a><a href="service-centers.html">Service Centers</a>
+    <a href="resell.html">Resell Value</a><a href="contact.html">Contact</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <h1>Broken Phone <span class="hl">Resell Value</span></h1>
+  <p>Find out exactly how much your damaged phone is worth — before selling or repairing</p>
+</div>
+
+<div class="rv-layout">
+  <div class="rv-form">
+    <h3><i class="fas fa-mobile-alt"></i> Check Resell Value</h3>
+    <div class="form-group">
+      <label>Phone Model</label>
+      <input type="text" id="rvPhone" placeholder="e.g. Redmi Note 10, iPhone 13…"/>
+      <div class="ac-list" id="rvAc"></div>
+      <div class="qp2">
+        <span onclick="setRV('iPhone 13')">iPhone 13</span>
+        <span onclick="setRV('Redmi Note 10')">Redmi Note 10</span>
+        <span onclick="setRV('Samsung Galaxy A52')">Samsung A52</span>
+        <span onclick="setRV('OnePlus Nord')">OnePlus Nord</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Storage</label>
+      <select id="rvStorage"><option value="64">64 GB</option><option value="128" selected>128 GB</option><option value="256">256 GB</option><option value="512">512 GB</option></select>
+    </div>
+    <div class="form-group">
+      <label>Phone Age</label>
+      <input type="range" id="rvAge" min="1" max="60" value="18" oninput="updAge()"/>
+      <div class="age-val" id="ageVal">1 year 6 months old</div>
+    </div>
+    <div class="form-group">
+      <label>Condition</label>
+      <div class="cond-grid">
+        <div class="cond-btn sel" data-c="good" onclick="selCond(this)"><span class="ci">😊</span>Good</div>
+        <div class="cond-btn" data-c="minor" onclick="selCond(this)"><span class="ci">😐</span>Minor Damage</div>
+        <div class="cond-btn" data-c="broken" onclick="selCond(this)"><span class="ci">😟</span>Broken</div>
+        <div class="cond-btn" data-c="dead" onclick="selCond(this)"><span class="ci">💀</span>Dead / Not On</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Damage Details <small style="color:var(--text3)">(tick all)</small></label>
+      <div class="dmg-list">
+        <div class="dmg-item" data-p="15" onclick="togDmg(this)"><div class="chk"></div><span>📱 Screen cracked</span></div>
+        <div class="dmg-item" data-p="10" onclick="togDmg(this)"><div class="chk"></div><span>🔋 Battery drain</span></div>
+        <div class="dmg-item" data-p="8"  onclick="togDmg(this)"><div class="chk"></div><span>🔌 Charging port faulty</span></div>
+        <div class="dmg-item" data-p="7"  onclick="togDmg(this)"><div class="chk"></div><span>📸 Camera not working</span></div>
+        <div class="dmg-item" data-p="5"  onclick="togDmg(this)"><div class="chk"></div><span>🔊 Speaker / mic issue</span></div>
+        <div class="dmg-item" data-p="12" onclick="togDmg(this)"><div class="chk"></div><span>🖼️ Back glass cracked</span></div>
+        <div class="dmg-item" data-p="20" onclick="togDmg(this)"><div class="chk"></div><span>💧 Water damage</span></div>
+        <div class="dmg-item" data-p="5"  onclick="togDmg(this)"><div class="chk"></div><span>🔘 Buttons not working</span></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Accessories</label>
+      <select id="rvAcc"><option value="full">Box + Charger + Earphones</option><option value="partial">Charger only</option><option value="none">Nothing</option></select>
+    </div>
+    <button class="btn-full" onclick="calcResell()"><i class="fas fa-rupee-sign"></i> Calculate Resell Value</button>
+  </div>
+
+  <div class="rv-result" id="rvResult">
+    <div class="results-empty" style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:60px 32px;text-align:center">
+      <i class="fas fa-tag" style="font-size:44px;color:var(--text3);display:block;margin-bottom:18px"></i>
+      <h3 style="font-size:19px;font-weight:700;margin-bottom:8px">Your Resell Value Appears Here</h3>
+      <p style="font-size:14px;color:var(--text2);max-width:300px;margin:0 auto 28px">Fill in the details and click Calculate — get instant market value, platform comparison and repair vs sell advice.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;text-align:center"><div style="font-size:22px;margin-bottom:6px">📊</div><div style="font-size:12px;font-weight:600">Market Value</div></div>
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;text-align:center"><div style="font-size:22px;margin-bottom:6px">🛒</div><div style="font-size:12px;font-weight:600">Platform Rates</div></div>
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;text-align:center"><div style="font-size:22px;margin-bottom:6px">🔧</div><div style="font-size:12px;font-weight:600">Repair vs Sell</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="facts-section">
+  <div class="section-head" style="max-width:1100px;margin:0 auto;padding:0 0 40px">
+    <div class="section-tag">Value Guide</div>
+    <h2 class="section-title">What Affects Resell Value?</h2>
+  </div>
+  <div class="facts-grid">
+    <div class="card glow"><div style="font-size:28px;margin-bottom:12px">⏳</div><h3 style="font-size:15px;font-weight:700;margin-bottom:7px">Phone Age</h3><p style="font-size:13px;color:var(--text2)">Every 6 months a phone loses 10–15% value. Flagships depreciate faster.</p></div>
+    <div class="card glow"><div style="font-size:28px;margin-bottom:12px">📱</div><h3 style="font-size:15px;font-weight:700;margin-bottom:7px">Screen Condition</h3><p style="font-size:13px;color:var(--text2)">Cracked screen drops resell value 30–50%. Buyers discount heavily.</p></div>
+    <div class="card glow"><div style="font-size:28px;margin-bottom:12px">🔋</div><h3 style="font-size:15px;font-weight:700;margin-bottom:7px">Battery Health</h3><p style="font-size:13px;color:var(--text2)">Below 80% battery health? Buyers negotiate 15–20% lower.</p></div>
+    <div class="card glow"><div style="font-size:28px;margin-bottom:12px">📦</div><h3 style="font-size:15px;font-weight:700;margin-bottom:7px">Box & Accessories</h3><p style="font-size:13px;color:var(--text2)">Original box + charger adds ₹300–₹800. Always keep the box!</p></div>
+    <div class="card glow"><div style="font-size:28px;margin-bottom:12px">🏷️</div><h3 style="font-size:15px;font-weight:700;margin-bottom:7px">Brand & Model</h3><p style="font-size:13px;color:var(--text2)">iPhones hold value best. Budget phones drop 60–70% in year one.</p></div>
+    <div class="card glow"><div style="font-size:28px;margin-bottom:12px">💾</div><h3 style="font-size:15px;font-weight:700;margin-bottom:7px">Storage Size</h3><p style="font-size:13px;color:var(--text2)">256 GB commands ₹1,000–₹3,000 premium over 64 GB in resale.</p></div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-brand"><div class="logo"><a href="index.html">Part<span>IQ</span></a></div><p>India's smartest mobile parts finder.</p></div>
+    <div class="footer-col"><h4>Pages</h4><a href="index.html">Home</a><a href="find-parts.html">Find Parts</a><a href="estimator.html">Cost Estimator</a><a href="service-centers.html">Service Centers</a><a href="resell.html">Resell Value</a><a href="contact.html">Contact</a></div>
+    <div class="footer-col"><h4>Legal</h4><a href="terms.html">Terms & Conditions</a></div>
+    <div class="footer-col"><h4>Support</h4><p><i class="fas fa-envelope"></i>kalyan10012c@gmail.com</p><p><i class="fas fa-phone"></i>+91 9963349384</p></div>
+  </div>
+  <div class="footer-bottom"><span>© 2025 PartIQ.</span><a href="terms.html">Terms</a></div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+setupAutocomplete('rvPhone','rvAc',m=>document.getElementById('rvPhone').value=m);
+function setRV(m){document.getElementById('rvPhone').value=m;}
+function updAge(){const v=parseInt(document.getElementById('rvAge').value),y=Math.floor(v/12),m=v%12;document.getElementById('ageVal').textContent=(y>0?y+(y===1?' year':' years'):'')+(m>0?(y>0?' ':'')+m+(m===1?' month':' months'):'')+' old';}
+function selCond(el){document.querySelectorAll('.cond-btn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');}
+function togDmg(el){el.classList.toggle('on');el.querySelector('.chk').textContent=el.classList.contains('on')?'✓':'';}
+
+function calcResell(){
+  const phone=document.getElementById('rvPhone').value.trim();
+  const storage=parseInt(document.getElementById('rvStorage').value);
+  const age=parseInt(document.getElementById('rvAge').value);
+  const acc=document.getElementById('rvAcc').value;
+  const cond=document.querySelector('.cond-btn.sel')?.dataset.c||'good';
+  const el=document.getElementById('rvResult');
+  if(!phone){showToast('Please enter your phone model!');return;}
+
+  const base=getBasePrice(phone);
+  const sMult=storage===64?.92:storage===256?1.10:storage===512?1.22:1;
+  const afterStorage=Math.round(base*sMult);
+  const depRate=Math.min(.80,(age/6)*.12);
+  const afterAge=Math.round(afterStorage*(1-depRate));
+  const ageLoss=afterStorage-afterAge;
+  const cMap={good:1,minor:.75,broken:.50,dead:.25};
+  const cLabel={good:'Good condition',minor:'Minor damage',broken:'Broken',dead:'Dead / Not turning on'};
+  const afterCond=Math.round(afterAge*cMap[cond]);
+  const condLoss=afterAge-afterCond;
+  const dmgs=[...document.querySelectorAll('.dmg-item.on')];
+  let dmgPct=Math.min(dmgs.reduce((s,d)=>s+parseInt(d.dataset.p),0),65);
+  const dmgLoss=Math.round(afterCond*dmgPct/100);
+  const afterDmg=afterCond-dmgLoss;
+  const accBonus=acc==='full'?600:acc==='partial'?200:0;
+  const final=Math.max(500,afterDmg+accBonus);
+  const low=Math.round(final*.88),high=Math.round(final*1.12);
+  const pct=Math.round((final/base)*100);
+  const y=Math.floor(age/12),m=age%12;
+  const ageLabel=(y>0?y+'y ':' ')+(m>0?m+'m':'');
+  const gColor=pct>60?'linear-gradient(90deg,var(--green),#4ade80)':pct>35?'linear-gradient(90deg,var(--yellow),#fde047)':'linear-gradient(90deg,var(--red),#f87171)';
+  const platforms=[
+    {i:'🔵',n:'OLX',p:Math.round(final*1.08),note:'Direct sell, no commission'},
+    {i:'🟠',n:'Cashify',p:Math.round(final*.82),note:'Instant pickup, lower rate'},
+    {i:'🟢',n:'Sell.in',p:Math.round(final*.90),note:'Good for broken phones'},
+    {i:'🔴',n:'RecycleKaro',p:Math.round(final*.78),note:'Best for dead phones'},
+    {i:'🟡',n:'Local Shop',p:Math.round(final*.85),note:'Same day, cash in hand'},
+    {i:'🔵',n:'Facebook',p:Math.round(final*1.05),note:'Free listing, negotiable'},
+  ];
+  const repCost=dmgs.reduce((s,d)=>{const pm={15:1800,10:700,8:450,7:1200,5:300,12:600,20:2500};return s+(pm[parseInt(d.dataset.p)]||400);},0);
+  const repaired=Math.round(afterAge*.85);
+  const profit=repaired-repCost-final;
+  const shouldRep=profit>1500&&repCost<repaired*.6;
+
+  el.innerHTML=`
+  <div class="rv-card">
+    <div class="rvc-top">
+      <div><div class="rvc-phone">${phone}</div><div class="rvc-meta">📦 ${storage}GB · ${ageLabel} old · ${cLabel[cond]}</div></div>
+      <div class="rvc-price"><div class="rvc-label">Estimated Resell Value</div><div class="rvc-value">₹${final.toLocaleString()}</div><div class="rvc-range">Range: ₹${low.toLocaleString()} – ₹${high.toLocaleString()}</div></div>
+    </div>
+    <div class="gauge-wrap">
+      <div class="gauge-lbl">Retained Value — ${pct}% of original price (₹${base.toLocaleString()})</div>
+      <div class="gauge-track"><div class="gauge-fill" id="gFill" style="width:0%;background:${gColor}"></div></div>
+      <div class="gauge-ticks"><span>₹0</span><span>₹${Math.round(base*.25).toLocaleString()}</span><span>₹${Math.round(base*.5).toLocaleString()}</span><span>₹${Math.round(base*.75).toLocaleString()}</span><span>₹${base.toLocaleString()}</span></div>
+    </div>
+    <div>
+      <div class="bk-row2"><span class="bk2-lbl"><i class="fas fa-tag"></i> Base Market (${storage}GB)</span><span class="bk2-amt neu">₹${afterStorage.toLocaleString()}</span></div>
+      <div class="bk-row2"><span class="bk2-lbl"><i class="fas fa-clock"></i> Age depreciation (${ageLabel})</span><span class="bk2-amt neg">−₹${ageLoss.toLocaleString()}</span></div>
+      <div class="bk-row2"><span class="bk2-lbl"><i class="fas fa-mobile-alt"></i> Condition: ${cLabel[cond]}</span><span class="bk2-amt neg">−₹${condLoss.toLocaleString()}</span></div>
+      ${dmgs.length>0?`<div class="bk-row2"><span class="bk2-lbl"><i class="fas fa-exclamation-triangle"></i> Damage (${dmgs.length} issue${dmgs.length>1?'s':''})</span><span class="bk2-amt neg">−₹${dmgLoss.toLocaleString()}</span></div>`:''}
+      ${accBonus>0?`<div class="bk-row2"><span class="bk2-lbl"><i class="fas fa-box"></i> Accessories bonus</span><span class="bk2-amt pos">+₹${accBonus.toLocaleString()}</span></div>`:''}
+      <div class="bk-row2" style="border-top:2px solid var(--accent);margin-top:4px;padding-top:14px"><span class="bk2-lbl" style="font-weight:700;color:var(--text)"><i class="fas fa-rupee-sign"></i> Final Resell Value</span><span class="bk2-amt pos" style="font-size:20px">₹${final.toLocaleString()}</span></div>
+    </div>
+  </div>
+
+  <div class="rv-card">
+    <h3 style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:6px">🛒 Where to Sell — Platform Comparison</h3>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Direct selling gets you the most money.</p>
+    <div class="platform-grid">
+      ${platforms.map((p,i)=>`<div class="plat-card"><div class="pi">${p.i}</div><div class="pn">${p.n}</div><div class="pp">₹${p.p.toLocaleString()}</div><div class="pnote">${p.note}</div>${i===0?'<div style="margin-top:5px;font-size:9px;background:rgba(255,107,43,.15);color:var(--accent);padding:2px 8px;border-radius:50px;font-weight:700">BEST PRICE</div>':''}</div>`).join('')}
+    </div>
+    <div style="background:rgba(255,107,43,.06);border:1px solid rgba(255,107,43,.18);border-radius:var(--radius-sm);padding:12px 15px;font-size:13px;color:var(--text2)">💡 <strong style="color:var(--text)">Pro Tip:</strong> List on OLX first. If no buyer in 3 days, try Cashify for instant cash.</div>
+  </div>
+
+  <div class="rv-card">
+    <h3 style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:4px">🔧 Repair First, Then Sell?</h3>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:4px">Repairing increases value — but is it worth the cost?</p>
+    <div class="rvs-grid">
+      <div class="rvs-c rep"><div class="ri">🔧</div><h4>Repair Then Sell</h4><p>Est. repair: <strong style="color:var(--text)">₹${repCost.toLocaleString()}</strong><br/>After repair: <strong style="color:var(--green)">₹${repaired.toLocaleString()}</strong><br/>Net gain: <strong style="${profit>0?'color:var(--green)':'color:var(--red)'}">₹${profit.toLocaleString()}</strong></p><div class="rvs-verdict">${shouldRep?'✅ Worth repairing!':'⚠️ May not be worth it'}</div></div>
+      <div class="rvs-c sel"><div class="ri">💰</div><h4>Sell As-Is</h4><p>Current value: <strong style="color:var(--accent)">₹${final.toLocaleString()}</strong><br/>No repair cost.<br/>Instant cash from Cashify.</p><div class="rvs-verdict">${!shouldRep?'✅ Recommended':'⚡ Fast & hassle-free'}</div></div>
+    </div>
+    ${dmgs.length>0?`<div style="margin-top:12px;padding:12px 15px;background:var(--bg3);border-radius:var(--radius-sm);font-size:13px;color:var(--text2)">🔍 Want to repair? <a href="find-parts.html" style="color:var(--accent);font-weight:600">Find the right parts on PartIQ →</a></div>`:''}
+  </div>
+
+  <div class="rv-card">
+    <h3 style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:14px">💡 Tips to Get Maximum Price</h3>
+    <div class="tips-grid">
+      <div class="tip-c"><div class="ti">🧹</div><h4>Clean Your Phone</h4><p>A clean phone sells faster. Wipe screen, ports and body.</p></div>
+      <div class="tip-c"><div class="ti">📸</div><h4>Good Photos</h4><p>Take 6–8 clear photos in good light. Show all angles.</p></div>
+      <div class="tip-c"><div class="ti">📋</div><h4>Show IMEI</h4><p>Buyers trust phones with verifiable, clean IMEI records.</p></div>
+      <div class="tip-c"><div class="ti">💬</div><h4>Price 10% Higher</h4><p>List 10% above target. Buyers always negotiate.</p></div>
+      <div class="tip-c"><div class="ti">📦</div><h4>Include Box</h4><p>Original box + charger adds ₹500–₹800 instantly.</p></div>
+      <div class="tip-c"><div class="ti">⏰</div><h4>Sell at Right Time</h4><p>Sell before the next model launches. Prices drop 15–20% after launch.</p></div>
+    </div>
+  </div>`;
+
+  setTimeout(()=>{const f=document.getElementById('gFill');if(f)f.style.width=pct+'%';},120);
+}
+window.addEventListener('load',updAge);
+</script>
+</body>
+</html>

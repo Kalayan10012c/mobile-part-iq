@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Cost Estimator — PartIQ</title>
+<link rel="stylesheet" href="style.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+.est-layout{max-width:1280px;margin:0 auto;padding:40px 32px;display:grid;grid-template-columns:360px 1fr;gap:28px;align-items:start}
+.est-form{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:26px;position:sticky;top:80px}
+.est-form h3{font-size:15px;font-weight:700;color:var(--accent);margin-bottom:22px;display:flex;align-items:center;gap:8px}
+.q-selector{display:flex;flex-direction:column;gap:8px}
+.q-opt{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .2s}
+.q-opt.sel{border-color:var(--accent);background:rgba(255,107,43,.06)}
+.q-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+.q-dot.g{background:var(--green)} .q-dot.y{background:var(--yellow)} .q-dot.r{background:var(--red)}
+.q-opt strong{font-size:13px;display:block;margin-bottom:1px}
+.q-opt small{font-size:11px;color:var(--text3)}
+/* result */
+.est-result{min-height:300px}
+.est-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;animation:fadeUp .4s ease both;margin-bottom:18px}
+.est-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px}
+.est-sub{font-size:13px;color:var(--text2);margin-bottom:24px}
+.bk-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);font-size:14px}
+.bk-row:last-child{border-bottom:none}
+.bk-label{color:var(--text2);display:flex;align-items:center;gap:8px}
+.bk-amount{font-weight:700;font-family:'Syne',sans-serif}
+.bk-amount.neg{color:var(--red)} .bk-amount.pos{color:var(--green)} .bk-amount.neu{color:var(--text2)}
+.total-row{background:rgba(255,107,43,.07);border:1px solid rgba(255,107,43,.2);border-radius:var(--radius-sm);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;margin:16px 0}
+.total-label{font-family:'Syne',sans-serif;font-size:14px;font-weight:700}
+.total-amount{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:var(--accent)}
+.diy-box{background:var(--bg3);border-radius:var(--radius-sm);padding:14px 16px;font-size:13px;color:var(--text2);display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}
+.diy-box .di{font-size:20px;flex-shrink:0}
+/* diy guide */
+.diy-section{background:var(--bg2);border-top:1px solid var(--border);padding:72px 32px}
+.diy-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:760px;margin:0 auto}
+.diy-card{background:var(--card);border-radius:var(--radius);padding:28px 24px}
+.diy-card.diy-home{border:1px solid rgba(34,211,94,.3)}
+.diy-card.diy-shop{border:1px solid rgba(245,197,24,.3)}
+.diy-card .di2{font-size:34px;margin-bottom:14px}
+.diy-card h3{font-size:18px;font-weight:700;margin-bottom:14px}
+.diy-card ul{list-style:none;margin-bottom:14px}
+.diy-card li{font-size:13px;color:var(--text2);padding:6px 0;border-bottom:1px solid var(--border)}
+.diy-card li:last-child{border-bottom:none}
+.diy-note{font-size:12px;color:var(--text3);font-style:italic}
+@media(max-width:900px){.est-layout{grid-template-columns:1fr}.est-form{position:static}.diy-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="logo"><a href="index.html">Part<span>IQ</span></a></div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="find-parts.html">Find Parts</a></li>
+      <li><a href="estimator.html" class="active">Cost Estimator</a></li>
+      <li><a href="service-centers.html">Service Centers</a></li>
+      <li><a href="resell.html">Resell Value</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <a href="find-parts.html" class="btn-nav">Find Parts →</a>
+    <button class="hamburger" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+  </div>
+  <div class="mob-menu">
+    <a href="index.html">Home</a><a href="find-parts.html">Find Parts</a>
+    <a href="estimator.html">Cost Estimator</a><a href="service-centers.html">Service Centers</a>
+    <a href="resell.html">Resell Value</a><a href="contact.html">Contact</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <h1>Repair Cost <span class="hl">Estimator</span></h1>
+  <p>Know your total repair cost before visiting any shop — part + labour included</p>
+</div>
+
+<div class="est-layout">
+  <div class="est-form">
+    <h3><i class="fas fa-calculator"></i> Enter Details</h3>
+    <div class="form-group">
+      <label>Phone Brand</label>
+      <select id="estBrand">
+        <option value="">Select Brand</option>
+        <option>Xiaomi / Redmi</option><option>Samsung</option><option>Apple iPhone</option>
+        <option>OnePlus</option><option>Realme</option><option>Vivo</option>
+        <option>OPPO</option><option>Motorola</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Phone Model</label>
+      <input type="text" id="estModel" placeholder="e.g. Note 10, Galaxy A52, iPhone 13"/>
+    </div>
+    <div class="form-group">
+      <label>Issue / Repair Needed</label>
+      <select id="estIssue">
+        <option value="">Select Issue</option>
+        <option value="display">Display Replacement</option>
+        <option value="battery">Battery Replacement</option>
+        <option value="back">Back Glass Replacement</option>
+        <option value="charging">Charging Port Repair</option>
+        <option value="camera">Camera Replacement</option>
+        <option value="speaker">Speaker Repair</option>
+        <option value="button">Button Repair</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Part Quality</label>
+      <div class="q-selector" id="qSel">
+        <div class="q-opt sel" data-q="original" onclick="selQ(this)"><span class="q-dot g"></span><div><strong>Original</strong><small>Best quality, lowest risk</small></div></div>
+        <div class="q-opt" data-q="compatible" onclick="selQ(this)"><span class="q-dot y"></span><div><strong>Compatible</strong><small>Good quality, medium risk</small></div></div>
+        <div class="q-opt" data-q="budget" onclick="selQ(this)"><span class="q-dot r"></span><div><strong>Budget</strong><small>Low cost, higher risk</small></div></div>
+      </div>
+    </div>
+    <button class="btn-full" onclick="calcEstimate()"><i class="fas fa-calculator"></i> Calculate Estimate</button>
+  </div>
+
+  <div class="est-result" id="estResult">
+    <div class="results-empty" style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:60px 32px;text-align:center">
+      <i class="fas fa-file-invoice-dollar" style="font-size:44px;color:var(--text3);display:block;margin-bottom:18px"></i>
+      <h3 style="font-size:19px;font-weight:700;margin-bottom:8px">Your Estimate Appears Here</h3>
+      <p style="font-size:14px;color:var(--text2);max-width:300px;margin:0 auto">Fill in the details and click Calculate to get a full repair cost breakdown</p>
+    </div>
+  </div>
+</div>
+
+<div class="diy-section">
+  <div class="section-head" style="max-width:1280px;margin:0 auto;padding:0 0 40px">
+    <div class="section-tag">Repair Guide</div>
+    <h2 class="section-title">🛠️ DIY vs Shop — Quick Reference</h2>
+    <p class="section-sub">Know which repairs are safe to do at home</p>
+  </div>
+  <div class="diy-grid">
+    <div class="diy-card diy-home"><div class="di2">🏠</div><h3>Do At Home</h3><ul><li>✅ Battery Replacement</li><li>✅ Back Cover / Glass</li><li>✅ SIM Tray / Card Slot</li><li>✅ Screen Protector</li><li>✅ Volume / Power Buttons</li></ul><div class="diy-note">Low difficulty. Basic tools. Saves ₹150–₹500 on labour.</div></div>
+    <div class="diy-card diy-shop"><div class="di2">🔧</div><h3>Go to Technician</h3><ul><li>⚠️ Display / AMOLED Screen</li><li>⚠️ Charging Port (soldering)</li><li>⚠️ Camera Module</li><li>⚠️ Motherboard Repair</li><li>⚠️ Speaker / Mic Replacement</li></ul><div class="diy-note">Requires tools + skill. Wrong move can cause permanent damage.</div></div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-brand"><div class="logo"><a href="index.html">Part<span>IQ</span></a></div><p>India's smartest mobile parts finder.</p></div>
+    <div class="footer-col"><h4>Pages</h4><a href="index.html">Home</a><a href="find-parts.html">Find Parts</a><a href="estimator.html">Cost Estimator</a><a href="service-centers.html">Service Centers</a><a href="resell.html">Resell Value</a><a href="contact.html">Contact</a></div>
+    <div class="footer-col"><h4>Legal</h4><a href="terms.html">Terms & Conditions</a></div>
+    <div class="footer-col"><h4>Support</h4><p><i class="fas fa-envelope"></i>kalyan10012c@gmail.com</p><p><i class="fas fa-phone"></i>+91 9963349384</p></div>
+  </div>
+  <div class="footer-bottom"><span>© 2025 PartIQ.</span><a href="terms.html">Terms</a></div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+let selQuality='original';
+function selQ(el){document.querySelectorAll('.q-opt').forEach(o=>o.classList.remove('sel'));el.classList.add('sel');selQuality=el.dataset.q;}
+
+window.onload=()=>{
+  const p=new URLSearchParams(location.search);
+  if(p.get('phone')) document.getElementById('estModel').value=p.get('phone');
+  if(p.get('problem')) document.getElementById('estIssue').value=p.get('problem');
+};
+
+function calcEstimate(){
+  const brand=document.getElementById('estBrand').value;
+  const model=document.getElementById('estModel').value.trim();
+  const issue=document.getElementById('estIssue').value;
+  const el=document.getElementById('estResult');
+  if(!issue){showToast('Please select an issue first!');return;}
+  const data=PARTS_DB[issue];
+  const qIdx=selQuality==='original'?0:selQuality==='compatible'?1:2;
+  const part=data.parts[qIdx];
+  const labor=part.diy?0:data.labor;
+  const total=part.price+labor;
+  const phone=model?`${brand?brand+' ':''}${model}`:(brand||'Your Phone');
+  const savings=part.market-part.price;
+
+  el.innerHTML=`
+  <div class="est-card">
+    <div class="est-title">Repair Cost Estimate</div>
+    <div class="est-sub">📱 ${phone} — ${data.label}</div>
+    <div>
+      <div class="bk-row"><span class="bk-label"><i class="fas fa-tag"></i> Part (${part.name})</span><span class="bk-amount neu">₹${part.price.toLocaleString()}</span></div>
+      <div class="bk-row"><span class="bk-label"><i class="fas fa-wrench"></i> Labour Charges</span><span class="bk-amount ${labor===0?'pos':'neu'}">${labor===0?'₹0 — DIY Friendly!':'₹'+labor.toLocaleString()}</span></div>
+      <div class="bk-row"><span class="bk-label"><i class="fas fa-chart-line"></i> Market Price (same part)</span><span class="bk-amount" style="text-decoration:line-through;color:var(--text3)">₹${part.market.toLocaleString()}</span></div>
+      <div class="bk-row"><span class="bk-label" style="font-weight:700;color:var(--text)"><i class="fas fa-piggy-bank"></i> Your Savings</span><span class="bk-amount pos">₹${savings.toLocaleString()} saved</span></div>
+    </div>
+    <div class="total-row"><span class="total-label">Total Estimated Cost</span><span class="total-amount">₹${total.toLocaleString()}</span></div>
+    <div class="diy-box">
+      <span class="di">${part.diy?'🏠':'🔧'}</span>
+      <div><strong>${part.diy?'DIY Friendly!':'Visit a Technician'}</strong><br/>
+      <span>${part.diy?'This repair can be done at home. Tools: spudger, screwdriver. Saves ₹'+data.labor+' on labour.':'This repair requires soldering or specialised tools. We recommend a professional to avoid further damage.'}</span></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-full" style="margin:0;flex:1" onclick="location.href='find-parts.html?problem=${issue}'">🔍 Find This Part</button>
+      <button class="btn-secondary" onclick="location.href='contact.html'">📞 Contact Support</button>
+    </div>
+  </div>`;
+}
+</script>
+</body>
+</html>
